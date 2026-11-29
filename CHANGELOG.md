@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Plugin icon: the PayloadGlass mark (`assets/icon.png`, 1024 px; `assets/icon.svg`), set as `icon` in `.claude-plugin/plugin.json`.
 
 Directory-listing preparation; no skill content changes and no version bump.
 

@@ -8,9 +8,19 @@
     "url": "https://payloadglass.com"
   },
   "homepage": "https://payloadglass.com/agent-skills",
+  "icon": "./assets/icon.png",
   "repository": "https://github.com/payloadglass/sis-agent-skills",
   "license": "MIT",
-  "keywords": ["security", "malware-analysis", "document-security", "pdf", "triage", "corpus", "sis", "agent-skills"],
+  "keywords": [
+    "security",
+    "malware-analysis",
+    "document-security",
+    "pdf",
+    "triage",
+    "corpus",
+    "sis",
+    "agent-skills"
+  ],
   "documentationUrl": "https://payloadglass.com/agent-skills",
   "supportUrl": "https://github.com/payloadglass/sis-agent-skills/issues",
   "privacyPolicyUrl": "https://payloadglass.com/privacy",
