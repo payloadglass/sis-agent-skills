@@ -18,7 +18,7 @@
       },
       "category": "security",
       "source": "./",
-      "strict": false,
+      "strict": true,
       "skills": [
         "./skills/sis-setup",
         "./skills/sis-scan",
@@ -28,7 +28,8 @@
         "./skills/sis-corpus-index",
         "./skills/sis-corpus-hunt",
         "./skills/sis-corpus-evaluate"
-      ]
+      ],
+      "version": "0.3.2"
     }
   ]
 }

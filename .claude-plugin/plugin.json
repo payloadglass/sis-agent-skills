@@ -1,0 +1,28 @@
+{
+  "name": "sis-agent-skills",
+  "displayName": "SIS Agent Skills",
+  "version": "0.3.2",
+  "description": "Verify or install SIS with checksum and attestation checks, then scan, triage, analyse, index, hunt, and evaluate hostile document content locally with the SIS CLI.",
+  "author": {
+    "name": "PayloadGlass",
+    "url": "https://payloadglass.com"
+  },
+  "homepage": "https://payloadglass.com/agent-skills",
+  "icon": "./assets/icon.png",
+  "repository": "https://github.com/payloadglass/sis-agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "malware-analysis",
+    "document-security",
+    "pdf",
+    "triage",
+    "corpus",
+    "sis",
+    "agent-skills"
+  ],
+  "documentationUrl": "https://payloadglass.com/agent-skills",
+  "supportUrl": "https://github.com/payloadglass/sis-agent-skills/issues",
+  "privacyPolicyUrl": "https://payloadglass.com/privacy",
+  "termsOfServiceUrl": "https://payloadglass.com/terms"
+}
