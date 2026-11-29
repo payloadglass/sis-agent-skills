@@ -67,14 +67,22 @@ The directory layout follows the Agent Skills standard: each skill is a folder
 with a `SKILL.md` entry point and optional `scripts/`, `references/`, and
 `assets/` directories.
 
-- **OpenAI/ChatGPT/Codex:** upload one of the per-skill ZIPs generated under
-  `dist/skills/`, or install the complete pack where the host supports multiple
-  skills in one package.
-- **Claude Code:** the mirror-ready marketplace manifest is
-  `.claude-plugin/marketplace.json`. Register the package root as a local or
-  GitHub marketplace and install the `sis-agent-skills` plugin.
+- **Claude Code:** run `/plugin marketplace add payloadglass/sis-agent-skills`, then
+  `/plugin install sis-agent-skills --marketplace payloadglass/sis-agent-skills`.
+  The manifests are `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
+- **Codex:** the repository root carries a portable `plugin.json` (see the Codex
+  "Package and distribute plugins" docs); the eight skills are discovered from `skills/`.
+  Until a Codex marketplace entry is published, upload a per-skill ZIP from
+  `dist/skills/` or copy the skill directories into the repository skill directory.
+- **OpenAI/ChatGPT:** upload one of the per-skill ZIPs generated under `dist/skills/`.
 - **Repository-local agents:** copy or link the desired skill directories into
   the host's repository skill directory.
+
+## Licence
+
+The skills and helper scripts in this repository are released under the MIT licence
+(see `LICENSE`). The `sis` binary that they install and drive is a separate product
+under its own terms; this licence does not cover it.
 
 ## Safety model
 

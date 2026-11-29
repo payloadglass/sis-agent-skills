@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+Directory-listing preparation; no skill content changes and no version bump.
+
+- Added `LICENSE` (MIT, copyright 2026 PayloadGlass) and a README Licence section.
+- Added `.claude-plugin/plugin.json` with the directory listing fields; the marketplace
+  entry now matches it (`strict: true`, same name, version and description).
+- Added a root `plugin.json` (portable Agent Plugins manifest read by Codex).
+- `validate_pack.py` checks that the manifests, marketplace entry and `LICENSE` agree.
+- README install section: Claude Code marketplace commands and Codex notes.
+
 ## 0.3.2
 
 Release for sis 0.72.0. Re-verified against the 0.72.0 code (the pre-tag build, which

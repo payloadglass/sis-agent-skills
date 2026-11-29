@@ -135,8 +135,17 @@ def main() -> int:
     if listed != EXPECTED:
         fail("marketplace skill list does not match the pack")
     plugin = plugins[0]
-    if plugin.get("source") != "./" or plugin.get("strict") is not False:
-        fail("marketplace must expose the repository root as a strict=false curated plugin")
+    if plugin.get("source") != "./" or plugin.get("strict") is not True:
+        fail("marketplace must expose the repository root as a strict=true plugin (plugin.json exists)")
+    claude_manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    portable_manifest = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
+    for key in ("name", "version", "description"):
+        if not claude_manifest.get(key) == plugin.get(key) == portable_manifest.get(key):
+            fail(f"plugin manifests and marketplace entry disagree on {key}")
+    if claude_manifest["version"] != manifest.get("version"):
+        fail("plugin.json version differs from manifest.json")
+    if not (ROOT / "LICENSE").is_file():
+        fail("missing LICENSE")
 
     cases = json.loads((ROOT / "evals/trigger-cases.json").read_text(encoding="utf-8"))
     for skill in EXPECTED:
