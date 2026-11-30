@@ -1,6 +1,6 @@
 ---
 name: sis-triage
-description: "Triage an existing SIS JSON report into an operational, evidence-backed summary. Use when an agent must explain a SIS verdict, rank analyst attention, identify material findings and nested assets, expose coverage gaps, or recommend the next bounded action. Do not use to run a new scan unless the report is absent; use sis-scan for acquisition and sis-analyze for deep single-sample investigation."
+description: "Triage an existing SIS scan report for a suspicious attachment, download or document: explain the verdict in plain language, say what needs attention first (\"is this suspicious, what should I do next\"), cite the evidence for each finding (what, where, which nested member), and state what was not examined. Use when a report already exists and the user asks what it means, how serious it is, or what to do next. Do not use to run a new scan unless no report exists (use sis-scan, or sis-ingest-gate for AI ingestion); not for deep single-sample investigation (use sis-analyze)."
 compatibility: "Consumes SIS JSON reports produced by SIS CLI 0.71.0 or newer."
 metadata:
   version: "0.3.2"

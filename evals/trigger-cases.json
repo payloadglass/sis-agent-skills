@@ -108,5 +108,65 @@
     "skill": "sis-setup",
     "should_trigger": false,
     "prompt": "Run `sis sandbox eval` on this JavaScript file and tell me what it does."
+  },
+  {
+    "skill": "sis-ingest-gate",
+    "should_trigger": true,
+    "prompt": "Is this attachment safe to open? Check it before I extract it."
+  },
+  {
+    "skill": "sis-ingest-gate",
+    "should_trigger": true,
+    "prompt": "Can I feed this PDF to my RAG pipeline? Is there hidden prompt injection in it?"
+  },
+  {
+    "skill": "sis-ingest-gate",
+    "should_trigger": true,
+    "prompt": "Before the agent unzips and reads this upload, inspect it without sending it anywhere."
+  },
+  {
+    "skill": "sis-ingest-gate",
+    "should_trigger": false,
+    "prompt": "Build an index of this folder of 50,000 malware samples."
+  },
+  {
+    "skill": "sis-ingest-gate",
+    "should_trigger": false,
+    "prompt": "Explain what this existing SIS report means."
+  },
+  {
+    "skill": "sis-scan",
+    "should_trigger": true,
+    "prompt": "Is this downloaded zip safe to extract? What's inside it?"
+  },
+  {
+    "skill": "sis-triage",
+    "should_trigger": true,
+    "prompt": "This suspicious attachment report came back Anomalous: what does it mean and what should I do first?"
+  },
+  {
+    "skill": "sis-corpus-hunt",
+    "should_trigger": false,
+    "prompt": "Is this one email attachment safe to open?"
+  },
+  {
+    "skill": "sis-corpus-index",
+    "should_trigger": false,
+    "prompt": "Check this PDF before I extract it."
+  },
+  {
+    "skill": "sis-corpus-evaluate",
+    "should_trigger": false,
+    "prompt": "Is there hidden prompt injection in this file?"
+  },
+  {
+    "skill": "sis-ingest-gate",
+    "should_trigger": true,
+    "prompt": "Extract only the text a human would see from this PDF so I can put it in my vector store."
+  },
+  {
+    "skill": "sis-ingest-gate",
+    "should_trigger": true,
+    "prompt": "I need to check confidential customer documents before my agent reads them, without uploading them anywhere."
   }
 ]

@@ -1,18 +1,18 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "sis-agent-skills",
-  "description": "CLI-only SIS skills for document security operations and corpus intelligence.",
+  "description": "Check untrusted files before an agent opens, extracts or ingests them: local SIS skills, nothing uploaded, evidence-backed results.",
   "owner": {
     "name": "PayloadGlass"
   },
   "metadata": {
     "version": "0.3.2",
-    "description": "Portable Agent Skills for SIS CLI workflows."
+    "description": "Agent skills for checking untrusted files locally with the SIS CLI, plus analyst tools for corpus research."
   },
   "plugins": [
     {
       "name": "sis-agent-skills",
-      "description": "Verify or install SIS with checksum and attestation checks, then scan, triage, analyse, index, hunt, and evaluate hostile document content locally with the SIS CLI.",
+      "description": "Check untrusted files before your agent opens, extracts or ingests them, without uploading them: everything runs on your machine, no network requests during a scan, no telemetry, and sis never runs the file (it can run inside an OS sandbox). Built for AI ingestion: judge a file for a model and ingest only the text a person would see, with hidden text reported separately. Every finding carries evidence, and what was not examined is stated, never called clean. PDFs, Office, HTML, email, archives. AI-ingestion checks need sis 0.73.",
       "author": {
         "name": "PayloadGlass"
       },
@@ -20,6 +20,7 @@
       "source": "./",
       "strict": true,
       "skills": [
+        "./skills/sis-ingest-gate",
         "./skills/sis-setup",
         "./skills/sis-scan",
         "./skills/sis-triage",

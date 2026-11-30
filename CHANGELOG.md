@@ -1,6 +1,20 @@
 # Changelog
 
 ## Unreleased
+Agent-first positioning; lands alongside sis 0.73. No version bump.
+
+- New skill `sis-ingest-gate`: before an agent opens, extracts or feeds an untrusted file
+  to an AI, run `sis scan --profile ai-ingestion` and act on the outcome (threat shown,
+  benign within scope, can't tell / exit 6). Requires sis 0.73.0 or newer
+  (`compatibility.json` `sis.ingest_gate_minimum`); stops with a message on older sis, and
+  fails closed on any missing or inconsistent field, and offers the human-visible text (`sis extract --view`) as the ingestible output when ingestion is allowed. Runs inside the OS-sandbox recipe when
+  one is available. Outcome field names are provisional until the 0.73 report contract is final.
+- Listing description, display name and keywords lead with the job and with privacy
+  (local, nothing uploaded, no network during a scan, no telemetry) and sandboxing.
+- Every skill description rewritten with the words users say ("is this attachment safe to
+  open", "before I extract it", "feed this to my RAG"); the three corpus skills are
+  described as advanced analyst tools.
+- README: "Why SIS for agents"; corpus skills under "For analysts".
 - Plugin icon: the PayloadGlass mark (`assets/icon.png`, 1024 px; `assets/icon.svg`), set as `icon` in `.claude-plugin/plugin.json`.
 
 Directory-listing preparation; no skill content changes and no version bump.

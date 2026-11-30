@@ -1,6 +1,6 @@
 ---
 name: sis-setup
-description: "Check whether a usable, verified `sis` CLI is installed and, only with the user's explicit approval, install or update it from the official release with checksum and attestation verification. Use before the first SIS scan on a machine, when `sis` is not found, when another SIS skill reports a version below its minimum, or when the user asks how to install, verify, or update SIS. Do not use to scan, triage, query, or index files; use the other SIS skills once `sis --version` meets the minimum."
+description: "Check whether the `sis` file-inspection CLI is installed and usable and, only with the user's approval, install or update it from the official release after checksum and attestation checks. Use when `sis` is not found, when another SIS skill reports a version below its minimum (for example the ingest gate needs 0.73), before the first check of an untrusted file on a machine, or when the user asks how to install, verify, update or sandbox SIS. Also covers running scans of untrusted files inside an OS sandbox. Do not use to scan, triage, query or index files; use the other SIS skills once `sis --version` meets the minimum."
 compatibility: "Needs a POSIX shell for the helper scripts (Windows: manual PowerShell steps). Network access only for the downloads the user approves; `gh` is optional but needed to verify build provenance. Targets sis 0.71.0 and newer releases; the sandbox recipe needs 0.72.0 or newer."
 metadata:
   version: "0.3.2"
