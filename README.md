@@ -73,8 +73,6 @@ released (sis 0.72.1 is the current release).
   admitted only through a reviewed allowlist enforced in the project's merge gate.
 - Releases are published with checksums and a build attestation, which the setup skill
   checks before it installs anything.
-- Fuzz targets exist for many of the format parsers; they are not yet run on a schedule,
-  so no fuzzing coverage is claimed.
 
 **6. Evasion-aware**
 
