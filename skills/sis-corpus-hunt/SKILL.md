@@ -1,6 +1,6 @@
 ---
 name: sis-corpus-hunt
-description: "Hunt an existing SIS corpus index for finding distributions, metadata, identities, coverage gaps, bindings, or repeated embedded assets. Use when an agent must find similar samples, count exact SIS finding kinds, pivot on producer or creator families, locate a content digest, or extract an indexed asset. Do not use to build the index or claim ground truth from corpus membership."
+description: "Advanced analyst tool for bulk research over many samples: hunt an existing SIS corpus index for finding distributions, metadata, identities, coverage gaps or repeated embedded assets, find similar samples, locate a content digest, or extract an indexed asset. Do not use for a question about one file or attachment (use sis-scan or sis-ingest-gate), to build the index (sis-corpus-index), or to claim ground truth from corpus membership."
 compatibility: "Requires SIS CLI 0.71.0 or newer with corpus query, occurrences, and optional extract surfaces."
 metadata:
   version: "0.3.2"

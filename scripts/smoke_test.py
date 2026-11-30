@@ -266,6 +266,91 @@ def check_setup_scripts(tmp: Path, fake_sis: Path) -> None:
     if (work / "escape").exists() or (work / "dest-evil").exists():
         raise AssertionError("an archive with an unexpected member was extracted")
 
+FAKE_GATE_SIS = r'''#!/usr/bin/env python3
+import json, os, pathlib, sys
+args = sys.argv[1:]
+mode = os.environ["FAKE_GATE_MODE"]
+if args == ["--version"]:
+    print("sis 0.72.1" if mode == "old" else "sis 0.73.0")
+    raise SystemExit(0)
+if args[:2] == ["sandbox", "config"]:
+    if args[args.index("--for") + 1] != "bwrap":
+        print("unknown wrapper", file=sys.stderr)
+        raise SystemExit(2)
+    i = args.index("--")
+    inp = args[args.index("--input") + 1]; outd = args[args.index("--output") + 1]
+    scan = [a.replace("{input}", inp).replace("{output}", outd) for a in args[i + 1:]]
+    print("sis-sandbox-config/1 target=bwrap sis=0.73.0\n# Enforces: no network\n# Does NOT enforce: memory limits")
+    print("exec " + " ".join("'" + x + "'" for x in [sys.argv[0]] + scan))
+    raise SystemExit(0)
+if args[0] == "extract":
+    assert "--view" in args and args[args.index("--for") + 1] == "llm-ingestion"
+    print("visible text" if args[args.index("--view") + 1] == "human-visible" else "hidden text")
+    raise SystemExit(0)
+assert args[0] == "scan" and "--profile" in args and args[args.index("--profile") + 1] == "ai-ingestion"
+emit = next(a.split("=", 1)[1] for a in args if a.startswith("json="))
+profile = "prof:unknown" if mode == "wrong-profile" else "prof:llm-ingestion"
+kind = {"threat": "ThreatShown", "benign": "BenignWithinScope", "cannot": "CannotTell",
+        "mismatch": "BenignWithinScope", "wrong-profile": "BenignWithinScope"}.get(mode)
+report = {"findings": [{"id": "f1", "kind": "hidden`\n## injected", "title": "t", "severity": "High",
+                        "objects": ["4 0 obj"], "subgraph_path": "zip>doc.pdf",
+                        "evidence": [{"source": "File", "offset": 10, "length": 5}]}],
+          "assurance_scope": {"coverage": "partial" if mode == "cannot" else "complete"},
+          "analysis_coverage": {"state": "partial", "omissions": [{"reason_id": "budget_exhausted"}]}}
+if kind and mode != "no-outcome":
+    report["outcome"] = {"kind": kind, "profile": profile, "gaps": [], "code": "budget_or_time_stop" if mode == "cannot" else None}
+pathlib.Path(emit).write_text(json.dumps(report))
+raise SystemExit({"cannot": 6, "mismatch": 6}.get(mode, 0))
+'''
+
+
+def check_ingest_gate(tmp: Path) -> None:
+    """Each outcome maps to one decision and exit code; every disagreement fails closed."""
+    binary = tmp / "gate-bin" / "sis"
+    binary.parent.mkdir()
+    binary.write_text(FAKE_GATE_SIS, encoding="utf-8")
+    binary.chmod(0o755)
+    sample = tmp / "gate-sample.pdf"
+    sample.write_bytes(b"sample")
+    helper = str(ROOT / "skills/sis-ingest-gate/scripts/ingest_gate.py")
+    cases = [("benign", 0, "proceed-within-scope"), ("threat", 0, "do-not-ingest"),
+             ("cannot", 0, "do-not-ingest-unattended"), ("old", 2, None), ("no-outcome", 3, "stop"),
+             ("mismatch", 3, "stop"), ("wrong-profile", 3, "stop")]
+    for mode, _, decision in cases:
+        sandbox_args = [] if mode == "benign" else ["--sandbox", "off"]
+        if mode == "benign":
+            sandbox_args = ["--sandbox", "require", "--sandbox-wrapper", "bwrap"]
+        expected_exit = {"benign": 0, "threat": 1, "cannot": 6, "old": 2}.get(mode, 3)
+        out = tmp / f"gate-{mode}"
+        env = dict(os.environ, FAKE_GATE_MODE=mode)
+        result = subprocess.run([sys.executable, helper, str(sample), "--output-dir", str(out), "--sis-bin", str(binary), *sandbox_args],
+                                text=True, capture_output=True, check=False, env=env)
+        if result.returncode != expected_exit:
+            raise AssertionError(f"ingest gate {mode}: exit {result.returncode}, expected {expected_exit}\n{result.stderr}")
+        if mode == "old":
+            if "0.73.0 or newer" not in result.stderr or (out / "report.json").exists():
+                raise AssertionError("ingest gate must stop with a clear message on an older sis, without scanning")
+            continue
+        if load(out / "decision.json")["decision"] != decision:
+            raise AssertionError(f"ingest gate {mode}: wrong decision")
+        assert_markdown_safe(out / "decision.md")
+    sandboxed = load(tmp / "gate-benign/decision.json")["sandbox"]
+    if not sandboxed["used"] or "Does NOT enforce" not in " ".join(sandboxed["header"]):
+        raise AssertionError("ingest gate did not run through the sandbox recipe or lost its header")
+    if (tmp / "gate-benign/ingestible-human-visible.txt").read_text().strip() != "visible text":
+        raise AssertionError("ingest gate did not offer the human-visible text when ingestion is allowed")
+    if (tmp / "gate-threat/ingestible-human-visible.txt").exists():
+        raise AssertionError("ingest gate offered ingestible text without an allowing outcome")
+    refused = subprocess.run([sys.executable, helper, str(sample), "--output-dir", str(tmp / "gate-none"),
+                              "--sis-bin", str(binary), "--sandbox", "require", "--sandbox-wrapper", "nonesuch"],
+                             text=True, capture_output=True, check=False, env=dict(os.environ, FAKE_GATE_MODE="benign"))
+    if refused.returncode != 3 or "Nothing was scanned" not in refused.stderr:
+        raise AssertionError("a wrapper that cannot be configured must stop, not fall back to an unsandboxed scan")
+    if not load(tmp / "gate-threat/decision.json")["evidence"][0]["nested_member_path"]:
+        raise AssertionError("ingest gate dropped the nested member path from the evidence")
+    if not load(tmp / "gate-cannot/decision.json")["residual"]["coverage_omissions"]:
+        raise AssertionError("ingest gate dropped the residual (what was not examined)")
+
 
 def self_test_batch_summaries() -> None:
     """Degenerate batch reports must read as unknown or incomplete, never crash or read Clean."""
@@ -293,6 +378,7 @@ def main() -> int:
         binary.chmod(0o755)
 
         check_setup_scripts(tmp, binary)
+        check_ingest_gate(tmp)
 
         sample = tmp / "sample`hostile.pdf"
         sample.write_bytes(b"sample")
@@ -471,7 +557,7 @@ def main() -> int:
         if "Traceback" in missing.stderr:
             raise AssertionError("missing CLI produced a Python traceback")
 
-    print("smoke-tested all seven SIS Agent Skills helpers")
+    print("smoke-tested all eight SIS Agent Skills helpers")
     return 0
 
 

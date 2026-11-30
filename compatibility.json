@@ -23,7 +23,8 @@
       "sis sandbox config --for WRAPPER --input PATH --output DIR [--image IMAGE] [--sis-bin PATH]",
       "sis query --composed QUERY INPUT"
     ],
-    "sandbox_recipe_minimum": "0.72.0"
+    "sandbox_recipe_minimum": "0.72.0",
+    "ingest_gate_minimum": "0.73.0"
   },
   "release_provenance": {
     "release_repository": "payloadglass/sis-release",

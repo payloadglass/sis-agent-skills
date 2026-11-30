@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
+    "sis-ingest-gate",
     "sis-setup",
     "sis-scan",
     "sis-triage",
@@ -114,7 +115,15 @@ def main() -> int:
     if compatibility.get("network", {}).get("telemetry") is not False:
         fail("compatibility.json must declare telemetry false")
     # Each SKILL.md states the minimum that compatibility.json declares for it.
-    for skill in sorted(EXPECTED - {"sis-setup"}):
+    gate_minimum = compatibility.get("sis", {}).get("ingest_gate_minimum")
+    if gate_minimum != "0.73.0":
+        fail("compatibility.json must record sis.ingest_gate_minimum 0.73.0 for sis-ingest-gate")
+    gate_text = (skills_root / "sis-ingest-gate/SKILL.md").read_text(encoding="utf-8")
+    if f"SIS CLI {gate_minimum} or newer" not in gate_text:
+        fail(f"sis-ingest-gate: SKILL.md compatibility does not state SIS CLI {gate_minimum} or newer")
+    if "(0, 73, 0)" not in (skills_root / "sis-ingest-gate/scripts/ingest_gate.py").read_text(encoding="utf-8"):
+        fail("sis-ingest-gate helper minimum differs from compatibility.json")
+    for skill in sorted(EXPECTED - {"sis-setup", "sis-ingest-gate"}):
         required = minimum
         text = (skills_root / skill / "SKILL.md").read_text(encoding="utf-8")
         if f"SIS CLI {required} or newer" not in text:

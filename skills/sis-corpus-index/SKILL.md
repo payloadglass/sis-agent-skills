@@ -1,6 +1,6 @@
 ---
 name: sis-corpus-index
-description: "Build, incrementally update, verify, and document a persistent SIS corpus forensic index. Use when an agent must index a directory, sync new or changed items, choose index and corpus identities, inspect status, or diagnose indexing gaps. Do not use to hunt an already-built index or to evaluate detector quality; use sis-corpus-hunt or sis-corpus-evaluate."
+description: "Advanced analyst tool for bulk research over many samples: build, incrementally update and verify a persistent SIS corpus index of a directory of files. Use only when the user is indexing a malware or document collection, syncing new or changed items, or diagnosing indexing gaps. Do not use to check a single file, attachment or download (use sis-scan or sis-ingest-gate), to hunt an existing index (sis-corpus-hunt) or to evaluate detector quality (sis-corpus-evaluate)."
 compatibility: "Requires SIS CLI 0.71.0 or newer with the corpus command surface enabled."
 metadata:
   version: "0.3.2"

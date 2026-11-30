@@ -1,6 +1,6 @@
 ---
 name: sis-corpus-evaluate
-description: "Evaluate a corpus with SIS, compare a previous batch report, identify verdict or finding regressions, surface scan errors and coverage changes, and rank evidence-backed follow-up candidates. Use for release evaluation, detector calibration, corpus baselines, regression spotting, and case-study candidate generation. Do not use for merely syncing an index or hunting one known value."
+description: "Advanced analyst tool for bulk research over many samples: evaluate a corpus with SIS, compare a baseline, find verdict or finding regressions, surface scan errors and coverage changes, and rank follow-up candidates. Use for release evaluation, detector calibration and regression spotting across a collection. Do not use to check a single file or attachment (use sis-scan or sis-ingest-gate), or merely to sync an index or hunt one known value."
 compatibility: "Requires SIS CLI 0.71.0 or newer with directory scan JSON emission."
 metadata:
   version: "0.3.2"

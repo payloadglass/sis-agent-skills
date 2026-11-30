@@ -1,6 +1,6 @@
 ---
 name: sis-analyze
-description: "Perform deep, single-sample SIS analysis by preserving a default scan, running a justified deep scan, comparing verdicts, findings, and coverage, and producing analyst-ready artefacts. Use for one suspicious file, parser-boundary investigation, nested asset analysis, or when the user asks what deep mode adds. Do not use for simple acquisition, broad corpus evaluation, or an existing-report-only triage."
+description: "Investigate one suspicious file in depth: a default scan, then a justified deep scan, compared for verdict, findings and coverage, with analyst-ready artefacts. Use when a user wants a thorough look at a single suspicious PDF, Office document, HTML page, email or archive, parser-boundary or nested-content investigation, or asks what deep mode adds. Do not use for a quick \"is this safe to open\" check (use sis-scan), for deciding AI ingestion (use sis-ingest-gate), for an existing-report-only triage, or for many files."
 compatibility: "Requires SIS CLI 0.71.0 or newer, Python 3.10+, and local filesystem access."
 metadata:
   version: "0.3.2"

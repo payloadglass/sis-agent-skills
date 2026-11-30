@@ -1,6 +1,6 @@
 ---
 name: sis-scan
-description: "Run SIS scans on a local file or directory and preserve machine-readable evidence. Use when an agent is asked to scan, inspect, classify, or gate suspicious content with SIS, produce JSON or SARIF, compare fast and deep posture only when requested, or explain whether the scan was complete. Do not use for interpreting an existing report without running SIS; use sis-triage instead."
+description: "Scan a file, download, upload, attachment or folder locally and offline before opening or extracting it, and keep the machine-readable evidence (JSON, SARIF). Use for \"is this attachment safe to open\", \"check this PDF/zip before I extract it\", \"what's inside this archive\", \"inspect this download\", \"is this Office document or email suspicious\", or a scan used as a pass/fail gate in CI. Reports what was found, where, and what was not examined; a clean result is never called safe. To decide whether content may go to an LLM, RAG pipeline or other AI agent, use sis-ingest-gate. Do not use to interpret an existing report (use sis-triage)."
 compatibility: "Requires SIS CLI 0.71.0 or newer and local filesystem access."
 metadata:
   version: "0.3.2"

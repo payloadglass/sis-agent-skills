@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sis-agent-skills",
   "version": "0.3.2",
-  "description": "Verify or install SIS with checksum and attestation checks, then scan, triage, analyse, index, hunt, and evaluate hostile document content locally with the SIS CLI.",
+  "description": "Check untrusted files before your agent opens, extracts or ingests them, without uploading them: everything runs on your machine, no network requests during a scan, no telemetry, and sis never runs the file (it can run inside an OS sandbox). Built for AI ingestion: judge a file for a model and ingest only the text a person would see, with hidden text reported separately. Every finding carries evidence, and what was not examined is stated, never called clean. PDFs, Office, HTML, email, archives. AI-ingestion checks need sis 0.73.",
   "author": {
     "name": "PayloadGlass",
     "url": "https://payloadglass.com"
@@ -10,5 +10,35 @@
   "homepage": "https://payloadglass.com/agent-skills",
   "repository": "https://github.com/payloadglass/sis-agent-skills",
   "license": "MIT",
-  "keywords": ["security", "malware-analysis", "document-security", "pdf", "triage", "corpus", "sis", "agent-skills"]
+  "keywords": [
+    "untrusted-files",
+    "prompt-injection",
+    "rag",
+    "llm",
+    "ai-agents",
+    "attachments",
+    "phishing",
+    "privacy",
+    "local",
+    "no-telemetry",
+    "sandbox",
+    "security",
+    "malware-analysis",
+    "document-security",
+    "pdf",
+    "office",
+    "email",
+    "html",
+    "zip",
+    "archives",
+    "sanitize",
+    "sarif",
+    "triage",
+    "corpus",
+    "sis",
+    "agent-skills",
+    "receipts",
+    "evidence",
+    "clean-text"
+  ]
 }
