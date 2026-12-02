@@ -36,7 +36,9 @@
     "agent-skills-standard": "compatible",
     "claude-code": "marketplace-manifest-included",
     "openai-chatgpt": "per-skill-zip",
-    "openai-codex": "per-skill-zip"
+    "openai-codex": "per-skill-zip",
+    "opencode": "tested",
+    "pi": "spec-compatible, untested"
   },
   "network": {
     "pack_scripts_make_requests": false,
@@ -46,5 +48,32 @@
   "mcp": {
     "supported": false,
     "planned": true
+  },
+  "host_tests": {
+    "opencode": {
+      "status": "tested",
+      "date": "2026-12-02",
+      "host_version": "2.2.1",
+      "install_path": ".agents/skills/",
+      "sis_version": "0.72.1",
+      "skills_tested": [
+        "sis-setup",
+        "sis-scan"
+      ],
+      "skills_spec_compatible_untested": [
+        "sis-triage",
+        "sis-analyze",
+        "sis-query",
+        "sis-corpus-index",
+        "sis-corpus-hunt",
+        "sis-corpus-evaluate"
+      ],
+      "scope": "discovered, loaded and followed in non-interactive opencode run; one benign text file"
+    },
+    "pi": {
+      "status": "spec-compatible, untested",
+      "host_version": null,
+      "note": "pi was not installed on the test machine; no live run."
+    }
   }
 }

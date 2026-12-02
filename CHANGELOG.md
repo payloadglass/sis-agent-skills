@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+
+### 0.3.3 (unreleased)
+
+- Hosts: opencode is now `tested` (opencode 2.2.1, 2026-12-02, `.agents/skills/`; `sis-setup`
+  and `sis-scan` discovered, loaded and followed against sis 0.72.1 on a benign text file;
+  the other six skills spec-compatible, not run). pi is `spec-compatible, untested`: it was
+  not installed on the test machine. `compatibility.json` gains `host_tests`; README host
+  notes added, recommending the shared `.agents/skills/` path.
+- Static check of all eight `SKILL.md` files against the Agent Skills specification found
+  no violations (name = directory, lowercase-hyphen names, descriptions 356-605 characters,
+  `compatibility` at most 335, only spec fields, bodies under 160 lines, no references
+  outside the skill directory). No skill content changed.
 - Plugin icon: the PayloadGlass mark (`assets/icon.png`, 1024 px; `assets/icon.svg`), set as `icon` in `.claude-plugin/plugin.json`.
 
 Directory-listing preparation; no skill content changes and no version bump.
