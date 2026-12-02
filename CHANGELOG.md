@@ -6,8 +6,9 @@
 
 - Hosts: opencode is now `tested` (opencode 2.2.1, 2026-12-02, `.agents/skills/`; `sis-setup`
   and `sis-scan` discovered, loaded and followed against sis 0.72.1 on a benign text file;
-  the other six skills spec-compatible, not run). pi is `spec-compatible, untested`: it was
-  not installed on the test machine. `compatibility.json` gains `host_tests`; README host
+  the other six skills spec-compatible, not run). pi is `tested` too (pi 1.7.0, 2026-12-02, project
+  `.agents/skills/`; `sis-setup` and `sis-scan` discovered, loaded and followed; `sis-setup`
+  correctly reported a missing `SIS_BIN` and resolved an installed sis 0.71.0). `compatibility.json` gains `host_tests`; README host
   notes added, recommending the shared `.agents/skills/` path.
 - Static check of all eight `SKILL.md` files against the Agent Skills specification found
   no violations (name = directory, lowercase-hyphen names, descriptions 356-605 characters,

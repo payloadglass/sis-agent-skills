@@ -38,7 +38,7 @@
     "openai-chatgpt": "per-skill-zip",
     "openai-codex": "per-skill-zip",
     "opencode": "tested",
-    "pi": "spec-compatible, untested"
+    "pi": "tested"
   },
   "network": {
     "pack_scripts_make_requests": false,
@@ -71,9 +71,12 @@
       "scope": "discovered, loaded and followed in non-interactive opencode run; one benign text file"
     },
     "pi": {
-      "status": "spec-compatible, untested",
-      "host_version": null,
-      "note": "pi was not installed on the test machine; no live run."
+      "status": "tested",
+      "host_version": "1.7.0",
+      "date": "2026-12-02",
+      "path": ".agents/skills/",
+      "skills_run": ["sis-setup", "sis-scan"],
+      "note": "sis-setup and sis-scan discovered, loaded and followed (pi -p, project .agents/skills/) on a benign text file. With SIS_BIN pointing to a missing path, sis-setup reported status=missing and then resolved an installed sis 0.71.0 (the pack minimum), as the skill intends. The other six skills are spec-compatible, not run."
     }
   }
 }

@@ -84,9 +84,9 @@ with a `SKILL.md` entry point and optional `scripts/`, `references/`, and
   discovered, loaded and followed through `opencode run`. The other six skills are
   spec-compatible but were not run. The pack's frontmatter uses only `name`,
   `description`, `compatibility` and `metadata`, so there are no host-specific fields.
-- **pi (spec-compatible, untested):** put the skills in `~/.pi/agent/skills/` (user) or the
+- **pi (tested with pi 1.7.0):** put the skills in `~/.pi/agent/skills/` (user) or the
   shared `~/.agents/skills/` and project `.agents/skills/` (searched up to the repository
-  root); `/skill:sis-scan` forces a skill. No live run yet.
+  root); `/skill:sis-scan` forces a skill. Tested 2026-12-02: `sis-setup` and `sis-scan`.
 - **Recommended shared path:** `.agents/skills/` (project) or `~/.agents/skills/` (user) is
   read by Codex, opencode and pi, so one copy serves all three:
   `mkdir -p .agents/skills && cp -r skills/* .agents/skills/`.
