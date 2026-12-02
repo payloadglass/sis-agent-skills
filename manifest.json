@@ -1,6 +1,6 @@
 {
   "name": "sis-agent-skills",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "runtime": "cli",
   "description": "Agent Skills for verified SIS setup and evidence-driven scanning, triage, analysis, querying, corpus indexing, hunting, and evaluation.",
   "skills": [

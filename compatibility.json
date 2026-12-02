@@ -1,5 +1,5 @@
 {
-  "pack_version": "0.3.2",
+  "pack_version": "0.3.3",
   "runtime_option": "cli-only",
   "sis": {
     "minimum": "0.71.0",

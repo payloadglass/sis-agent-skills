@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### 0.3.3 (unreleased)
+### 0.3.3 (2026-12-02)
 
 - Hosts: opencode is now `tested` (opencode 2.2.1, 2026-12-02, `.agents/skills/`; `sis-setup`
   and `sis-scan` discovered, loaded and followed against sis 0.72.1 on a benign text file;

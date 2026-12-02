@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sis-agent-skills",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Verify or install SIS with checksum and attestation checks, then scan, triage, analyse, index, hunt, and evaluate hostile document content locally with the SIS CLI.",
   "author": {
     "name": "PayloadGlass",
