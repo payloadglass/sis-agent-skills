@@ -47,7 +47,7 @@ python3 -I scripts/smoke_test.py
 ## Build release ZIPs
 
 ```bash
-python3 -I scripts/build_release.py --version 0.3.2
+python3 -I scripts/build_release.py --version 0.3.3
 ```
 
 This produces:
@@ -75,6 +75,21 @@ with a `SKILL.md` entry point and optional `scripts/`, `references/`, and
   Until a Codex marketplace entry is published, upload a per-skill ZIP from
   `dist/skills/` or copy the skill directories into the repository skill directory.
 - **OpenAI/ChatGPT:** upload one of the per-skill ZIPs generated under `dist/skills/`.
+- **opencode (tested, 2026-12-02, opencode 2.2.1):** put the skills in `.agents/skills/`
+  (project) or `~/.agents/skills/` (user). opencode also reads `.opencode/skills/` and
+  `~/.config/opencode/skills/`, and the Claude-compatible `.claude/skills/` and
+  `~/.claude/skills/`; project directories are searched from the working directory upward.
+  Skill IDs come from the directory name. Live run: `sis-setup` (found `SIS_BIN`, reported
+  sis 0.72.1) and `sis-scan` (scanned a benign text file, reported coverage `partial`) were
+  discovered, loaded and followed through `opencode run`. The other six skills are
+  spec-compatible but were not run. The pack's frontmatter uses only `name`,
+  `description`, `compatibility` and `metadata`, so there are no host-specific fields.
+- **pi (tested with pi 1.7.0):** put the skills in `~/.pi/agent/skills/` (user) or the
+  shared `~/.agents/skills/` and project `.agents/skills/` (searched up to the repository
+  root); `/skill:sis-scan` forces a skill. Tested 2026-12-02: `sis-setup` and `sis-scan`.
+- **Recommended shared path:** `.agents/skills/` (project) or `~/.agents/skills/` (user) is
+  read by Codex, opencode and pi, so one copy serves all three:
+  `mkdir -p .agents/skills && cp -r skills/* .agents/skills/`.
 - **Repository-local agents:** copy or link the desired skill directories into
   the host's repository skill directory.
 

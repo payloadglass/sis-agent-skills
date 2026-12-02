@@ -6,7 +6,7 @@
     "name": "PayloadGlass"
   },
   "metadata": {
-    "version": "0.3.2",
+    "version": "0.3.3",
     "description": "Portable Agent Skills for SIS CLI workflows."
   },
   "plugins": [
@@ -29,7 +29,7 @@
         "./skills/sis-corpus-hunt",
         "./skills/sis-corpus-evaluate"
       ],
-      "version": "0.3.2"
+      "version": "0.3.3"
     }
   ]
 }

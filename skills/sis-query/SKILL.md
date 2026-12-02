@@ -3,7 +3,7 @@ name: sis-query
 description: "Run ad-hoc `sis query` projections over an analysed file's findings, structure, and content — a specific finding kind, a chain, an object subtree, a stream, or an asset-path selector. Use when an agent needs a targeted, reproducible projection rather than a full scan or triage verdict, including filtering with `--where`, reading saved reports with `--from-report`, or walking the nested asset graph with a selector. Do not use to run an initial scan (use sis-scan) or to produce an operational triage record (use sis-triage); do not use for corpus-wide hunting across many samples (use sis-corpus-hunt)."
 compatibility: "Requires SIS CLI 0.71.0 or newer: the `sis query` front door (envelope contract language 2, result 4) and --from-report semantic-snapshot validation. Verified against the released 0.71.0 binary and re-run on 0.72.0. `--describe` and `--contract-version` are in neither; the pipeline grammar is accepted only with `--composed` (0.72.0)."
 metadata:
-  version: "0.3.2"
+  version: "0.3.3"
   runtime: "cli"
   role: "query-analyst"
 ---
