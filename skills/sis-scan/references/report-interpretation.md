@@ -13,7 +13,7 @@ Review `analysis_coverage` before interpreting the absence of findings. Preserve
 its state, omissions, and capability identifiers. A report may be partial even
 when the verdict is Clean.
 
-## What the labels mean (sis 0.71)
+## What the labels mean (sis 0.73)
 
 | label | meaning |
 |---|---|
@@ -42,7 +42,7 @@ when the verdict is Clean.
   `detector_cost_excluded`). Quote the reason as emitted; it says what was not
   read. A `detector_cost_excluded` omission means a deep-only detector did not run
   at the default posture.
-- Batch entries expose this as `assurance_scope.gaps` and `coverage_withheld`.
+- Batch entries expose this as `assurance_scope.gaps` and `assurance_scope.coverage`.
 
 ## Scoped assurance (never claim safety)
 

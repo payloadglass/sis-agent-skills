@@ -1,8 +1,77 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-14)
 
-### 0.3.3 (2026-12-02)
+Verified against the released **sis 0.73.0** (`sis-v0.73.0-x86_64-unknown-linux-gnu.tar.gz`,
+checked against `SHA256SUMS`). Only `--help`, `docs`, `explain`, `doctor`, `sandbox config`,
+`extract`, `query`, `assess` and scans of self-authored benign fixtures were run: no corpus
+samples, no hostile files, no network. The minimum sis version is now **0.73.0** for the whole
+pack (it was 0.71.0).
+
+Why: the pack is now agent-first (check an untrusted file before an agent opens, extracts or
+ingests it), the AI-ingestion consumer profile and its outcomes exist only from sis 0.73.0, and
+a line-by-line drift check against the released binary (plans/20261214-skills-drift-073.md in
+the PO repository) found fields the 0.71-era text still named.
+
+Reshape (from PR #7): eight skills become six.
+
+- `sis-ingest-gate` (new, from PR #10): runs `sis scan --profile ai-ingestion` and maps the
+  three outcomes (threat shown, benign within the examined scope, can't tell) to a decision,
+  ingesting only the human-visible text (`sis extract --view human-visible --for llm-ingestion`)
+  and reporting hidden text separately. Fixes below.
+- `sis-scan` absorbs `sis-analyze` (explicit `--analysis-profile` and resource limits; the
+  posture is read back from the report). `sis-investigate` = `sis-query` + explain + the triage
+  method. `sis-assess` (new): `sis assess --for ai-ingest`, exit 5 is not safe. `sis-corpus` =
+  index + hunt + evaluate. `sis-setup` gains `sis doctor` and `sis docs`.
+- The six v0.3.x skills `sis-triage`, `sis-analyze`, `sis-query`, `sis-corpus-index`,
+  `sis-corpus-hunt` and `sis-corpus-evaluate` are removed (folded in).
+- Safety rules in `references/safety.md`, identical in every skill and checked by
+  `validate_pack.py`. `scripts/check_contract_drift.py` asserts every `tested_contract`
+  command and flag exists in the sis named by `SIS_BIN`.
+- Agent-first positioning (PR #10): README, plugin manifests and marketplace descriptions.
+
+`sis-ingest-gate` fixes (outside review of the helper, reproduced against 0.73.0):
+
+- The helper read a singular `outcome`, which 0.73.0 does not emit, so every benign scan stopped
+  with "no outcome field". It now reads `outcomes`, `{selected_profile, outcomes: [{profile, kind,
+  code?, gaps[], basis}]}`, judges the `prof:llm-ingestion` entry and requires it to be the
+  `selected_profile`.
+- It did not pass `--fail-on`, so a can't-tell scan exited 0 and the exit-6 branch could never
+  fire. It now passes `--fail-on anomalous` (can't tell exits 6, a shown threat exits 1) and
+  still stops when the exit code and the outcome disagree.
+- Same-input guarantee: the input is hashed (SHA-256) while it is copied to a private read-only
+  path; every sis command reads that copy; the report's `input_sha256` must equal the hash; the
+  copy and the original are re-hashed after the last sis command; any change, or an
+  unreadable input, gives `stop` and removes any derivative text. The agent consumes only
+  `ingestible-human-visible.txt`. `--view` takes no report, so the helper binds it by hash;
+  `sis extract --safe --from-report` also refuses a mismatched `input_sha256`.
+- Output directory safety: the helper refuses a non-empty directory it did not create and an input inside the output directory, and clears its own earlier results before every run (so a stale report or ingestible text cannot be mistaken for the current run).
+- Tests (`scripts/smoke_test.py`): the 0.73.0 `outcomes` shape, exit 6 only with `--fail-on`,
+  a wrong `selected_profile`, a wrong `input_sha256`, and the original changing during the scan
+  or during extraction.
+
+Drift fixes against 0.73.0 (every changed, missing or gap row of the drift table):
+
+- `sis-scan`: batch entries have no `coverage_withheld`; use `assurance_scope`
+  (`coverage`, `gaps`, `nodes_examined`) and `summary`. The posture is
+  `analysis_posture.posture_id`, `scan_options_digest`, `scan_profile_id` and
+  `scan_context_fingerprint` (which carries `deep_scan=`); `analysis_posture.features` is empty.
+  `quick` yields `cannot_tell (budget_or_time_stop)` outcomes and an ingest label of `none`.
+  `run_scan.py` and `evaluate_corpus.py` no longer read `coverage_withheld`.
+- `sis-corpus`: `sis scan` has no `--create-index` flag (exit 2); `sis corpus sync` creates a new
+  index. `coverage_withheld` replaced as above.
+- `sis-investigate`: adds `sis explain coverage` and `sis explain integrity` (live `coverage`
+  runs at a runtime posture, so `run_explain.py` treats it like `claim`); `--composed` is
+  available on 0.73.0; `verdict` is `QUERY_REMOVED` (exit 3) only after the PDF scope gate
+  (`QUERY_SCOPE_ERROR`, exit 2, on other inputs).
+- `sis-setup`: `sis sandbox config --for bwrap` is verified on 0.73.0.
+- `sis-assess`: `extract --safe --from-report` fails closed when the report's `input_sha256`
+  does not match the file (verified), so the digest binding is documented as sis's own.
+- Minimum raised to 0.73.0 in every skill, `check_sis.sh`, `run_explain.py`, `run_query.py`,
+  `compatibility.json` and `validate_pack.py`.
+- Not added: `claim_classes` (absent in 0.73.0).
+
+## 0.3.3 (2026-12-02)
 
 - Hosts: opencode is now `tested` (opencode 2.2.1, 2026-12-02, `.agents/skills/`; `sis-setup`
   and `sis-scan` discovered, loaded and followed against sis 0.72.1 on a benign text file;

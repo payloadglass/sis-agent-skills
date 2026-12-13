@@ -6,7 +6,7 @@ sis limits what such a bug could reach: no network, the input read-only, one wri
 output directory. The scanner does not sandbox itself. This recipe makes the wrapper
 config with the installed binary and leaves running it to the user.
 
-Requires sis 0.72.0 or newer (`sis sandbox config` is not in 0.71.0). Check with
+Requires sis 0.72.0 or newer (`sis sandbox config` is not in 0.71.0); the pack minimum is 0.73.0, on which `sis sandbox config --for bwrap` was re-verified. Check with
 `sis sandbox config --help`; if the subcommand is missing, say so and stop.
 
 ## Rules
