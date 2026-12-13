@@ -254,6 +254,14 @@ def gate(args: argparse.Namespace, source: Path, out: Path, version_text: str, w
         print(f"stop: the input could not be copied for assessment ({exc}). Nothing was scanned.", file=sys.stderr)
         return EXIT_FAILED
     report_path = out / "report.json"
+    # Nothing from an earlier run may be mistaken for this run's report or derivative text.
+    for stale in ("report.json", "decision.json", "decision.md", "ingestible-human-visible.txt", "hidden-text-report.txt",
+                  "sis.stdout.log", "sis.stderr.log"):
+        (out / stale).unlink(missing_ok=True)
+    for stale in out.glob("sandbox-*"):
+        shutil.rmtree(stale, ignore_errors=True) if stale.is_dir() else stale.unlink(missing_ok=True)
+    for stale in out.glob("sis-sandbox-*.sh"):
+        stale.unlink(missing_ok=True)
     # --fail-on anomalous is what makes sis exit 6 for can't-tell (and 1 for a shown threat); without it a
     # can't-tell scan exits 0 and the helper could not cross-check the outcome against the exit code.
     scan_args = ["scan", "{input}", "--profile", "ai-ingestion", "--fail-on", "anomalous",
@@ -308,7 +316,7 @@ def gate(args: argparse.Namespace, source: Path, out: Path, version_text: str, w
         changed = input_changed(original, source, input_sha256)
         if changed:
             decision, reason = "stop", changed
-    if decision == "stop":
+    if decision != "proceed-within-scope":
         for fname in ("ingestible-human-visible.txt", "hidden-text-report.txt"):
             (out / fname).unlink(missing_ok=True)
 

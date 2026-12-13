@@ -325,6 +325,8 @@ digest = hashlib.sha256(open(args[1], "rb").read()).hexdigest()
 if mode == "sha-mismatch":
     digest = "0" * 64
 emit = next(a.split("=", 1)[1] for a in args if a.startswith("json="))
+if mode == "noreport":
+    raise SystemExit(0)
 profile = "prof:unknown" if mode == "wrong-profile" else "prof:llm-ingestion"
 kind = {"threat": "threat_shown", "cannot": "cannot_tell"}.get(mode, "benign_within_scope")
 report = {"findings": [{"id": "f1", "kind": "hidden`\n## injected", "title": "t", "severity": "High",
@@ -393,6 +395,19 @@ def check_ingest_gate(tmp: Path) -> None:
         raise AssertionError("ingest gate did not offer the human-visible text when ingestion is allowed")
     if (tmp / "gate-threat/ingestible-human-visible.txt").exists():
         raise AssertionError("ingest gate offered ingestible text without an allowing outcome")
+    # A reused output directory must not leak the earlier run's report or ingestible text.
+    reuse = tmp / "gate-reuse"
+    for mode, expected in (("benign", 0), ("threat", 1), ("noreport", 3)):
+        sample.write_bytes(b"sample")
+        again = subprocess.run([sys.executable, helper, str(sample), "--output-dir", str(reuse), "--sis-bin", str(binary),
+                                "--sandbox", "off"], text=True, capture_output=True, check=False,
+                               env=dict(os.environ, FAKE_GATE_MODE=mode, FAKE_GATE_SOURCE=str(sample)))
+        if again.returncode != expected:
+            raise AssertionError(f"ingest gate reuse {mode}: exit {again.returncode}, expected {expected}\n{again.stderr}")
+        if mode != "benign" and any((reuse / n).exists() for n in ("ingestible-human-visible.txt", "hidden-text-report.txt")):
+            raise AssertionError(f"ingest gate left a stale ingestible file after a {mode} run")
+        if mode == "noreport" and load(reuse / "decision.json")["decision"] != "stop":
+            raise AssertionError("ingest gate used a stale report.json when the scan wrote none")
     refused = subprocess.run([sys.executable, helper, str(sample), "--output-dir", str(tmp / "gate-none"),
                               "--sis-bin", str(binary), "--sandbox", "require", "--sandbox-wrapper", "nonesuch"],
                              text=True, capture_output=True, check=False,
