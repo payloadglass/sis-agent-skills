@@ -408,6 +408,12 @@ def check_ingest_gate(tmp: Path) -> None:
             raise AssertionError(f"ingest gate left a stale ingestible file after a {mode} run")
         if mode == "noreport" and load(reuse / "decision.json")["decision"] != "stop":
             raise AssertionError("ingest gate used a stale report.json when the scan wrote none")
+    # An early refusal (sis missing) must also clear the earlier run's output.
+    sample.write_bytes(b"sample")
+    early = subprocess.run([sys.executable, helper, str(sample), "--output-dir", str(reuse), "--sis-bin", str(tmp / "no-such-sis")],
+                           text=True, capture_output=True, check=False)
+    if early.returncode != 2 or any((reuse / n).exists() for n in ("decision.json", "report.json", "ingestible-human-visible.txt")):
+        raise AssertionError("an early refusal left the previous run's decision or text in the output directory")
     refused = subprocess.run([sys.executable, helper, str(sample), "--output-dir", str(tmp / "gate-none"),
                               "--sis-bin", str(binary), "--sandbox", "require", "--sandbox-wrapper", "nonesuch"],
                              text=True, capture_output=True, check=False,

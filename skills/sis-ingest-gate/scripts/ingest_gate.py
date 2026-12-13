@@ -199,6 +199,17 @@ def decide(exit_code: int, outcome: dict | None) -> tuple[str, str]:
     return "stop", f"unrecognised outcome kind {kind!r}"
 
 
+def clear_stale(out: Path) -> None:
+    """Nothing from an earlier run may be mistaken for this run's report, decision or derivative text."""
+    for stale in ("report.json", "decision.json", "decision.md", "ingestible-human-visible.txt", "hidden-text-report.txt",
+                  "sis.stdout.log", "sis.stderr.log"):
+        (out / stale).unlink(missing_ok=True)
+    for stale in out.glob("sandbox-*"):
+        shutil.rmtree(stale, ignore_errors=True) if stale.is_dir() else stale.unlink(missing_ok=True)
+    for stale in out.glob("sis-sandbox-*.sh"):
+        stale.unlink(missing_ok=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("input", type=Path)
@@ -209,12 +220,13 @@ def main() -> int:
     parser.add_argument("--sis-bin", default=os.environ.get("SIS_BIN", "sis"))
     args = parser.parse_args()
 
+    out = args.output_dir.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    clear_stale(out)
     source = args.input.resolve()
     if not source.is_file():
         print(f"input is not a local file: {source}", file=sys.stderr)
         return EXIT_USAGE
-    out = args.output_dir.resolve()
-    out.mkdir(parents=True, exist_ok=True)
 
     try:
         ver = subprocess.run([args.sis_bin, "--version"], text=True, capture_output=True, check=False)
@@ -254,14 +266,6 @@ def gate(args: argparse.Namespace, source: Path, out: Path, version_text: str, w
         print(f"stop: the input could not be copied for assessment ({exc}). Nothing was scanned.", file=sys.stderr)
         return EXIT_FAILED
     report_path = out / "report.json"
-    # Nothing from an earlier run may be mistaken for this run's report or derivative text.
-    for stale in ("report.json", "decision.json", "decision.md", "ingestible-human-visible.txt", "hidden-text-report.txt",
-                  "sis.stdout.log", "sis.stderr.log"):
-        (out / stale).unlink(missing_ok=True)
-    for stale in out.glob("sandbox-*"):
-        shutil.rmtree(stale, ignore_errors=True) if stale.is_dir() else stale.unlink(missing_ok=True)
-    for stale in out.glob("sis-sandbox-*.sh"):
-        stale.unlink(missing_ok=True)
     # --fail-on anomalous is what makes sis exit 6 for can't-tell (and 1 for a shown threat); without it a
     # can't-tell scan exits 0 and the helper could not cross-check the outcome against the exit code.
     scan_args = ["scan", "{input}", "--profile", "ai-ingestion", "--fail-on", "anomalous",
