@@ -408,6 +408,15 @@ def check_ingest_gate(tmp: Path) -> None:
             raise AssertionError(f"ingest gate left a stale ingestible file after a {mode} run")
         if mode == "noreport" and load(reuse / "decision.json")["decision"] != "stop":
             raise AssertionError("ingest gate used a stale report.json when the scan wrote none")
+    # A directory the helper did not create, and an input inside the output directory, are refused untouched.
+    foreign = tmp / "gate-foreign"
+    (foreign / "sandbox-notes").mkdir(parents=True)
+    (foreign / "report.json").write_text("mine")
+    for victim_args in ([str(sample), "--output-dir", str(foreign)], [str(foreign / "report.json"), "--output-dir", str(foreign)]):
+        denied = subprocess.run([sys.executable, helper, *victim_args, "--sis-bin", str(binary)], text=True,
+                                capture_output=True, check=False, env=dict(os.environ, FAKE_GATE_MODE="benign", FAKE_GATE_SOURCE=str(sample)))
+        if denied.returncode != 2 or (foreign / "report.json").read_text() != "mine" or not (foreign / "sandbox-notes").is_dir():
+            raise AssertionError("ingest gate cleared or used a directory it does not own")
     # An early refusal (sis missing) must also clear the earlier run's output.
     sample.write_bytes(b"sample")
     early = subprocess.run([sys.executable, helper, str(sample), "--output-dir", str(reuse), "--sis-bin", str(tmp / "no-such-sis")],

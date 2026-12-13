@@ -45,6 +45,7 @@ Reshape (from PR #7): eight skills become six.
   unreadable input, gives `stop` and removes any derivative text. The agent consumes only
   `ingestible-human-visible.txt`. `--view` takes no report, so the helper binds it by hash;
   `sis extract --safe --from-report` also refuses a mismatched `input_sha256`.
+- Output directory safety: the helper refuses a non-empty directory it did not create and an input inside the output directory, and clears its own earlier results before every run (so a stale report or ingestible text cannot be mistaken for the current run).
 - Tests (`scripts/smoke_test.py`): the 0.73.0 `outcomes` shape, exit 6 only with `--fail-on`,
   a wrong `selected_profile`, a wrong `input_sha256`, and the original changing during the scan
   or during extraction.

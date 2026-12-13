@@ -55,6 +55,9 @@ to a plain `sis scan` and call that an ingest check: use `sis-scan` for a genera
    python3 scripts/ingest_gate.py INPUT --output-dir reports/sis-ingest-gate/RUN_ID
    ```
 
+   Use a new or empty `--output-dir`, outside the input's directory: the helper refuses a non-empty
+   directory it did not create, and clears its own earlier results on a re-run so none can be mistaken for this run's.
+
    By default (`--sandbox auto`) it generates the wrapper with `sis sandbox config` and
    runs the scan inside it when bubblewrap or `systemd-run` is available on Linux (it
    never writes a config by hand). Tell the user which wrapper was used and relay the

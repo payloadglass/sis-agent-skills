@@ -24,6 +24,7 @@ from pathlib import Path
 MINIMUM = (0, 73, 0)  # compatibility.json: sis.ingest_gate_minimum
 EXIT_PROCEED, EXIT_THREAT, EXIT_USAGE, EXIT_FAILED, EXIT_CANNOT_TELL = 0, 1, 2, 3, 6
 MAX_FINDINGS = 25
+OWNER_MARKER = ".sis-ingest-gate"
 
 # ---------------------------------------------------------------------------------------------
 # FIELD ACCESS: the ONLY place that reads sis 0.73 outcome fields. Verified against the released
@@ -203,7 +204,10 @@ def clear_stale(out: Path) -> None:
     """Nothing from an earlier run may be mistaken for this run's report, decision or derivative text."""
     for stale in ("report.json", "decision.json", "decision.md", "ingestible-human-visible.txt", "hidden-text-report.txt",
                   "sis.stdout.log", "sis.stderr.log"):
-        (out / stale).unlink(missing_ok=True)
+        try:
+            (out / stale).unlink(missing_ok=True)
+        except OSError:
+            shutil.rmtree(out / stale, ignore_errors=True)
     for stale in out.glob("sandbox-*"):
         shutil.rmtree(stale, ignore_errors=True) if stale.is_dir() else stale.unlink(missing_ok=True)
     for stale in out.glob("sis-sandbox-*.sh"):
@@ -221,9 +225,17 @@ def main() -> int:
     args = parser.parse_args()
 
     out = args.output_dir.resolve()
-    out.mkdir(parents=True, exist_ok=True)
-    clear_stale(out)
     source = args.input.resolve()
+    if source == out or out in source.parents:
+        print(f"the input {source} is inside the output directory {out}; use a separate output directory.", file=sys.stderr)
+        return EXIT_USAGE
+    # Only a directory this helper created (or an empty one) is cleared: never someone else's files.
+    if out.exists() and (not out.is_dir() or (any(out.iterdir()) and not (out / OWNER_MARKER).is_file())):
+        print(f"{out} exists, is not empty and was not created by sis-ingest-gate; use a new or empty directory.", file=sys.stderr)
+        return EXIT_USAGE
+    out.mkdir(parents=True, exist_ok=True)
+    (out / OWNER_MARKER).write_text("created by sis-ingest-gate; its results are cleared on each run\n", encoding="utf-8")
+    clear_stale(out)
     if not source.is_file():
         print(f"input is not a local file: {source}", file=sys.stderr)
         return EXIT_USAGE
