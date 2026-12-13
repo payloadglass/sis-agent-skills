@@ -1,9 +1,9 @@
 ---
 name: sis-setup
-description: "Check whether a usable, verified `sis` CLI is installed and, only with the user's explicit approval, install or update it from the official release with checksum and attestation verification. Use before the first SIS scan on a machine, when `sis` is not found, when another SIS skill reports a version below its minimum, or when the user asks how to install, verify, or update SIS. Do not use to scan, triage, query, or index files; use the other SIS skills once `sis --version` meets the minimum."
-compatibility: "Needs a POSIX shell for the helper scripts (Windows: manual PowerShell steps). Network access only for the downloads the user approves; `gh` is optional but needed to verify build provenance. Targets sis 0.71.0 and newer releases; the sandbox recipe needs 0.72.0 or newer."
+description: "Check whether a usable, verified `sis` CLI is installed and, only with the user's explicit approval, install or update it from the official release with checksum and attestation verification. Use before the first SIS scan on a machine, when `sis` is not found, when another SIS skill reports a version below its minimum, or when the user asks how to install, verify, or update SIS. Also use to scan untrusted files inside an OS sandbox (the sandbox recipe). Do not use to scan, investigate, assess or index files; use the other SIS skills once `sis --version` meets the minimum."
+compatibility: "Needs a POSIX shell for the helper scripts (Windows: manual PowerShell steps). Network access only for the downloads the user approves; `gh` is optional but needed to verify build provenance. Targets sis 0.73.0 and newer releases."
 metadata:
-  version: "0.3.3"
+  version: "0.4.0"
   runtime: "cli"
   role: "setup-and-verification"
 ---
@@ -25,7 +25,7 @@ binary, say so and stop; do not look for a hosted alternative.
 ## Step 1: detect and compare (read-only, no approval needed)
 
 ```bash
-scripts/check_sis.sh                    # default minimum for every skill in the pack (0.71.0)
+scripts/check_sis.sh                    # default minimum for every skill in the pack (0.73.0)
 ```
 
 The helper runs `sis --version` and nothing else. Exit codes: `0` usable,
@@ -37,6 +37,33 @@ If not, report the problem and go to step 2 only if the user wants SIS installed
 SIS is pre-1.0: output fields, finding kinds, and verdicts can change between
 minor versions, so the minimum matters. Never guess an older flag spelling to
 work around an old build.
+
+## Step 1b: identify the build (read-only, no approval needed)
+
+Once `sis --version` is acceptable, `sis doctor` reports engine identity, schema
+versions, capabilities and config state, and checks the working directory and the
+process limits sis applies to its helpers. It reads local state only and scans nothing
+(verified on 0.73.0):
+
+```bash
+sis doctor                       # human-readable; ok / -- (not compiled in) lines
+sis doctor --json                # keys: edition, engine, checks (for support automation)
+sis doctor --config FILE         # also check one config file
+```
+
+Record the scanner build id and detector-set id it prints next to any report you
+produce. Read the capability lines before promising a feature: for example
+`capability.ml` and `capability.ocr` read "not compiled in" on the public build.
+`sis docs index` lists the built-in documentation topics and `sis docs TOPIC` prints
+one (for example `sis docs scan`, `sis docs assess`, `sis docs query`,
+`sis docs known-limitations`). The bundled docs describe the installed build and win
+over this pack when they disagree. Do not run `sis config` or `sis update` from this
+skill: they change state.
+
+For containment, see [references/safety.md](references/safety.md): run sis inside
+`bwrap` (Linux) or `sandbox-exec` (macOS) where available. `sis sandbox config
+--for bwrap` is verified on 0.73.0: it renders a ready-to-run wrapper whose header
+lists what it does and does not enforce (see [references/sandbox-recipe.md](references/sandbox-recipe.md)).
 
 ## Step 2: ask before installing
 
@@ -114,11 +141,10 @@ the PowerShell steps in the reference. macOS and Windows binaries are unsigned,
 so the first launch may show a Gatekeeper or SmartScreen prompt; that prompt is
 the user's decision, not yours.
 
-**macOS and `sis sanitize release`:** sis 0.70.0 and 0.71.0 fail to start the
-isolated worker on macOS and refuse. The 0.72.0 release notes say this is fixed;
-this pack has not run `sanitize release` on macOS, so if it refuses, report the
-refusal and the version. `sanitize plan`, `sanitize apply` and scanning are not
-affected. A refusal is never evidence that a file is safe.
+**Known issue in 0.70.0 and 0.71.0 (macOS; tracked as F4520):** `sis sanitize release` fails to start its worker
+(`Invalid argument (os error 22)`) and refuses; `sanitize plan` and `sanitize
+apply` work, and scanning is unaffected. A refusal is never evidence that a file is
+safe. Check the release notes of the version you install for the current status.
 
 ## Recipe: scan untrusted files inside an OS sandbox
 
@@ -127,7 +153,7 @@ around the scanner, or asks how to sandbox sis. Full steps, the per-platform wra
 choice, the verification-status table and how to read the config header are in
 [references/sandbox-recipe.md](references/sandbox-recipe.md). In short:
 
-- the recipe needs sis 0.72.0 or newer; it **calls** `sis sandbox config --for
+- the recipe needs sis 0.72.0 or newer (re-verified on 0.73.0, the pack minimum); it **calls** `sis sandbox config --for
   <wrapper> --input SAMPLE --output NEW_OUTPUT_DIR` and never embeds or remembers a
   config, because the command quotes paths and states its own limits;
 - pick the wrapper from the platform: `bwrap` or `systemd` (Linux), `podman` or

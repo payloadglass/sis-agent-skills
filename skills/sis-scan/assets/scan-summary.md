@@ -3,7 +3,8 @@
 - Input:
 - SHA-256 or directory identity:
 - SIS version:
-- Scan mode:
+- Requested analysis profile and limits:
+- Recorded posture (posture_id, scan_options_digest, scan_profile_id, deep_scan from scan_context_fingerprint):
 - Report type: single / batch
 - Verdict:
 - Confidence:

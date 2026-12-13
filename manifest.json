@@ -1,17 +1,15 @@
 {
   "name": "sis-agent-skills",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "runtime": "cli",
-  "description": "Agent Skills for verified SIS setup and evidence-driven scanning, triage, analysis, querying, corpus indexing, hunting, and evaluation.",
+  "description": "Agent Skills for checking untrusted files before an agent opens, extracts or ingests them: an AI-ingestion gate, verified SIS setup, scanning, investigation and AI-ingestion assessment, plus corpus tools for analysts.",
   "skills": [
+    "sis-ingest-gate",
     "sis-setup",
     "sis-scan",
-    "sis-triage",
-    "sis-analyze",
-    "sis-query",
-    "sis-corpus-index",
-    "sis-corpus-hunt",
-    "sis-corpus-evaluate"
+    "sis-investigate",
+    "sis-assess",
+    "sis-corpus"
   ],
   "release": {
     "complete_zip": true,
